@@ -4,14 +4,7 @@ import { motion, useInView } from "framer-motion";
 import { useLang } from "@/app/providers";
 import Nav from "@/components/Nav";
 import Cursor from "@/components/Cursor";
-
-const LINKS = [
-  { label: "EMAIL", value: "ren910223@gmail.com", href: "mailto:ren910223@gmail.com" },
-  { label: "LINKEDIN", value: "linkedin.com/in/rennn223", href: "https://www.linkedin.com/in/rennn223" },
-  { label: "GITHUB", value: "github.com/rennn0223", href: "https://github.com/rennn0223" },
-  { label: "PHONE", value: "+886-902-235-732", href: "tel:+886902235732" },
-  { label: "BLINQ", value: "DIGITAL_BUSINESS_CARD", href: "https://s.blinq.me/cmnyeijmz02j70bs6uy3t9kdz?bs=icl" },
-];
+import { CONTACT_LINKS } from "@/lib/data";
 
 export default function ContactPage() {
   const { lang, setLang } = useLang();
@@ -20,84 +13,188 @@ export default function ContactPage() {
   const inView = useInView(titleRef, { once: true });
 
   return (
-    <div className="min-h-screen bg-[radial-gradient(ellipse_60%_60%_at_50%_100%,rgba(59,130,246,0.06),transparent)]">
+    <div style={{ background: "var(--bg)", minHeight: "100vh" }}>
       <Cursor />
       <Nav lang={lang} setLang={setLang} />
 
-      <section className="pt-32 pb-32 px-6 relative overflow-hidden">
-        {/* Grid background */}
-        <div className="absolute inset-0 grid-bg opacity-20 pointer-events-none" />
+      <section
+        style={{
+          paddingTop: 120,
+          paddingBottom: 100,
+          paddingLeft: "max(32px, 4vw)",
+          paddingRight: "max(32px, 4vw)",
+        }}
+      >
+        {/* Header */}
+        <div style={{ maxWidth: 680, marginBottom: 64 }}>
+          <motion.div
+            initial={{ opacity: 0, x: -20 }}
+            animate={{ opacity: 1, x: 0 }}
+            transition={{ duration: 0.5 }}
+            style={{
+              fontFamily: "var(--font-mono)",
+              fontSize: 9,
+              letterSpacing: "0.3em",
+              textTransform: "uppercase",
+              color: "var(--muted)",
+              marginBottom: 16,
+              display: "flex",
+              alignItems: "center",
+              gap: 10,
+              fontWeight: 500,
+            }}
+          >
+            <span style={{ width: 20, height: 1, background: "var(--accent)" }} />
+            {isEn ? "Get In Touch" : "建立聯繫"}
+          </motion.div>
 
-        {/* Watermark */}
-        <div className="absolute inset-0 flex items-center justify-center pointer-events-none select-none overflow-hidden">
-          <span className="text-[20vw] font-black text-white/[0.015] whitespace-nowrap leading-none tracking-[-0.05em]">
-            CONTACT
-          </span>
-        </div>
-
-        <div className="max-w-xl mx-auto relative z-10">
-          <motion.h2
+          <motion.h1
             ref={titleRef}
             initial={{ opacity: 0, y: 30 }}
             animate={inView ? { opacity: 1, y: 0 } : {}}
             transition={{ duration: 0.7, ease: [0.2, 0.8, 0.2, 1] }}
-            className="text-[clamp(2.5rem,8vw,4.5rem)] font-black tracking-[-1px] sm:tracking-[-3px] uppercase text-center mb-6 text-white/90"
+            style={{
+              fontFamily: "var(--font-serif)",
+              fontSize: "clamp(48px, 7vw, 88px)",
+              fontWeight: 700,
+              lineHeight: 0.9,
+              letterSpacing: "-0.025em",
+              color: "var(--fg)",
+            }}
           >
-            {isEn ? "GET_IN_TOUCH" : "聯絡與社群"}
-          </motion.h2>
-          <p className="text-center text-white/30 text-sm font-mono mb-16 tracking-widest">
-            {isEn ? "INITIATE_COMMUNICATION" : "建立聯繫"}
-          </p>
+            {isEn ? "Contact" : "聯絡"}
+          </motion.h1>
+        </div>
 
+        <div style={{ maxWidth: 640 }}>
+          {/* Card */}
           <motion.div
             initial={{ opacity: 0, y: 30 }}
             whileInView={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.7, ease: [0.2, 0.8, 0.2, 1] }}
             viewport={{ once: true }}
-            className="glass rounded-2xl p-8 relative overflow-hidden"
+            transition={{ duration: 0.6, ease: [0.2, 0.8, 0.2, 1] }}
+            style={{
+              background: "var(--bg2)",
+              border: "1px solid var(--border)",
+              padding: 40,
+            }}
           >
-            {/* Corner accent */}
-            <div className="absolute top-0 right-0 w-24 h-24 bg-[radial-gradient(circle,rgba(59,130,246,0.15),transparent)] pointer-events-none" />
-
-            <div className="font-mono text-accent text-xs mb-6">
-              {">"} INITIALIZING_COMMUNICATION_PROTOCOL...
+            {/* Terminal prompt */}
+            <div
+              style={{
+                fontFamily: "var(--font-mono)",
+                fontSize: 10,
+                color: "var(--accent)",
+                marginBottom: 28,
+                letterSpacing: "0.1em",
+              }}
+            >
+              ❯ {isEn ? "initiating_communication_protocol..." : "建立通訊協定..."}
             </div>
 
-            <div className="flex flex-col gap-1">
-              {LINKS.map((link, i) => (
+            {/* Links */}
+            <div style={{ display: "flex", flexDirection: "column", gap: 0 }}>
+              {CONTACT_LINKS.map((link, i) => (
                 <motion.a
                   key={link.label}
                   href={link.href}
                   target={link.href.startsWith("http") ? "_blank" : undefined}
                   rel="noopener noreferrer"
-                  initial={{ opacity: 0, x: -20 }}
+                  initial={{ opacity: 0, x: -16 }}
                   whileInView={{ opacity: 1, x: 0 }}
                   whileHover={{ x: 8 }}
-                  transition={{ duration: 0.5, delay: i * 0.07 }}
                   viewport={{ once: true }}
-                  className="flex items-center gap-2 sm:gap-3 py-3.5 border-b border-white/5 last:border-0 group min-w-0"
+                  transition={{ duration: 0.45, delay: i * 0.07 }}
+                  style={{
+                    display: "flex",
+                    alignItems: "center",
+                    gap: 16,
+                    padding: "18px 0",
+                    borderBottom: "1px solid var(--border)",
+                    textDecoration: "none",
+                  }}
+                  className="group last:border-0"
                 >
-                  <span className="font-mono text-[10px] text-primary/50 w-16 sm:w-24 shrink-0 tracking-wider">
+                  <span
+                    style={{
+                      fontFamily: "var(--font-mono)",
+                      fontSize: 9,
+                      letterSpacing: "0.15em",
+                      textTransform: "uppercase",
+                      color: "var(--muted)",
+                      width: 96,
+                      flexShrink: 0,
+                      fontWeight: 500,
+                    }}
+                  >
                     [{link.label}]
                   </span>
-                  <span className="font-mono text-[11px] sm:text-xs text-white/40 group-hover:text-primary transition-colors duration-300 truncate min-w-0">
+                  <span
+                    style={{
+                      fontFamily: "var(--font-mono)",
+                      fontSize: 12,
+                      color: "var(--fg)",
+                      flex: 1,
+                      minWidth: 0,
+                      overflow: "hidden",
+                      textOverflow: "ellipsis",
+                      whiteSpace: "nowrap",
+                      transition: "color 0.2s",
+                    }}
+                    className="group-hover:text-primary"
+                  >
                     {link.value}
                   </span>
-                  <span className="ml-auto font-mono text-[10px] text-white/15 group-hover:text-primary/60 transition-colors duration-300 shrink-0">
+                  <span
+                    style={{
+                      fontFamily: "var(--font-mono)",
+                      fontSize: 12,
+                      color: "var(--muted)",
+                      flexShrink: 0,
+                      transition: "color 0.2s",
+                    }}
+                    className="group-hover:text-primary"
+                  >
                     →
                   </span>
                 </motion.a>
               ))}
             </div>
 
-            <div className="mt-6 pt-4 border-t border-white/5 text-center text-white/20 text-xs font-mono leading-relaxed">
+            {/* Footer note */}
+            <div
+              style={{
+                marginTop: 28,
+                paddingTop: 20,
+                borderTop: "1px solid var(--border)",
+                fontFamily: "var(--font-mono)",
+                fontSize: 11,
+                color: "var(--muted)",
+                lineHeight: 1.7,
+                letterSpacing: "0.04em",
+              }}
+            >
               {isEn
-                ? "Available for Digital Twin & AI Infrastructure collaborations."
-                : "隨時歡迎關於數位孿生與 AI 基礎設施的開發合作。"}
+                ? "Available for Digital Twin & Agentic AI infrastructure collaborations."
+                : "歡迎關於數位孿生與 Agentic AI 基礎設施的開發合作洽詢。"}
             </div>
           </motion.div>
         </div>
       </section>
+
+      <footer
+        style={{
+          padding: "28px max(32px, 4vw)",
+          textAlign: "center",
+          fontFamily: "var(--font-mono)",
+          fontSize: 11,
+          color: "var(--muted)",
+          borderTop: "1px solid var(--border)",
+          letterSpacing: "0.05em",
+        }}
+      >
+        <span style={{ color: "var(--accent)" }}>©</span> 2026 LIN, SHU-JEN
+      </footer>
     </div>
   );
 }

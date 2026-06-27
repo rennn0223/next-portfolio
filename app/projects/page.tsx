@@ -4,42 +4,7 @@ import { motion, useMotionValue, useSpring, useTransform, useInView, AnimatePres
 import { useLang } from "@/app/providers";
 import Nav from "@/components/Nav";
 import Cursor from "@/components/Cursor";
-
-const PROJECTS = [
-  {
-    image: "/assets/GTC2026.jpeg",
-    tags: ["GTC2026", "ATTENDEE"],
-    en: {
-      title: "GTC 2026 Conference",
-      desc: "Attended NVIDIA GTC 2026 conference. Features keynote presentations and technical sessions.",
-      more: "Attended NVIDIA GTC 2026 conference, experiencing the latest breakthroughs in AI, accelerated computing, and Omniverse. Networked with industry leaders and fellow developers. Poster and full documentation available for review.",
-    },
-    zh: {
-      title: "GTC 2026 大會參會記錄",
-      desc: "參加 NVIDIA GTC 2026 大會，記錄關鍵主題演講與技術研討會。",
-      more: "親身參與 NVIDIA GTC 2026 大會，體驗 AI 與加速運算的最新突破，以及 Omniverse 的發展。與產業領袖及開發者交流，收穫豐碩。海報與完整文件可點擊查看。",
-    },
-    pdf: "/assets/gtc2026.pdf",
-  },
-  {
-    image: "/assets/signiture.jpeg",
-    tags: ["NVIDIA_GTC", "SIGNATURE"],
-    en: { title: "GTC 2026: Ackermann DT", desc: "Exhibited at DGX Spark. Features real-time Alpamayo sync logic.", more: "Lead Architect for the Campus Inspection System. Developed a real-time Digital Twin environment for autonomous monitoring using Omniverse. Collaborated with MSI to deploy on DGX Spark, ensuring sub-millisecond synchronization. Personally recognized by CEO Jensen Huang." },
-    zh: { title: "GTC 2026：阿克曼數位孿生", desc: "於 DGX Spark 攤位展出。整合 Alpamayo 實時同步邏輯。", more: "擔任校園巡檢系統首席架構師。使用 Omniverse 開發用於自主監控的即時數位孿生環境。與微星團隊合作部署於 DGX Spark，確保亞毫秒級的虛實同步，專案榮獲執行長黃仁勳親筆肯定。" },
-  },
-  {
-    image: "/assets/UCBerkeley.jpeg",
-    tags: ["RESEARCH", "AUTONOMOUS"],
-    en: { title: "UC Berkeley BAIR Visit", desc: "Technical discussion at the BAIR Lab regarding autonomous architectures.", more: "Invited to the Berkeley Artificial Intelligence Research (BAIR) Lab post-GTC 2026. Conducted in-depth architectural reviews on autonomous driving systems, focusing on ROS2 sensor fusion (LiDAR, IMU) and Wasm deployment for Embodied AI edge computing." },
-    zh: { title: "柏克萊 AI 自駕中心", desc: "受邀至 UC Berkeley BAIR 實驗室，針對自動駕駛架構進行學術交流。", more: "GTC 展後受邀前往加州柏克萊大學人工智慧研究實驗室 (BAIR)。針對自動駕駛系統進行深度架構審查，重點討論 ROS2 多感測器融合 (LiDAR, IMU) 以及具身智能在邊緣運算上的 Wasm 部署策略。" },
-  },
-  {
-    image: "/assets/MSI.jpeg",
-    tags: ["INDUSTRIAL", "OMNIVERSE"],
-    en: { title: "MSI HQ Integration", desc: "Resident implementation at MSI Innovation Center. Developed Omniverse environments.", more: "Embedded at MSI Headquarters to architect industrial-grade Digital Twin pipelines. Managed NVIDIA MGX Server hardware upgrades, deployed NemoClaw on DGX Spark for LLM-driven automation, and established Edge-AI protocols to lower the entry barrier for developers." },
-    zh: { title: "微星總部協同開發", desc: "進駐微星創新前瞻中心，實作 Omniverse 校園巡檢系統。", more: "進駐微星中和總部，建構工業級數位孿生流水線。負責 NVIDIA MGX 伺服器硬體升級，並於 DGX Spark 部署 NemoClaw 藉由 LLM 驅動自動化。建立邊緣 AI 通訊協定，大幅降低新手開發 Omniverse 的技術門檻。" },
-  },
-];
+import { PROJECTS } from "@/lib/data";
 
 function TiltCard({
   project,
@@ -50,60 +15,133 @@ function TiltCard({
   lang: "en" | "zh";
   index: number;
 }) {
-  const cardRef = useRef<HTMLDivElement>(null);
+  const containerRef = useRef<HTMLDivElement>(null); // for useInView
+  const tiltRef = useRef<HTMLDivElement>(null);      // for mouse tilt
   const [expanded, setExpanded] = useState(false);
-  const [hovered, setHovered] = useState(false);
-  const inView = useInView(cardRef, { once: true, margin: "-80px" });
+  const inView = useInView(containerRef, { once: true, margin: "-80px" });
   const content = lang === "en" ? project.en : project.zh;
+  const isEn = lang === "en";
 
-  const x = useMotionValue(0);
-  const y = useMotionValue(0);
-  const sx = useSpring(x, { stiffness: 180, damping: 22 });
-  const sy = useSpring(y, { stiffness: 180, damping: 22 });
-  const rotateX = useTransform(sy, [-0.5, 0.5], [7, -7]);
-  const rotateY = useTransform(sx, [-0.5, 0.5], [-7, 7]);
+  const mx = useMotionValue(0);
+  const my = useMotionValue(0);
+  const sx = useSpring(mx, { stiffness: 180, damping: 22 });
+  const sy = useSpring(my, { stiffness: 180, damping: 22 });
+  const rotateX = useTransform(sy, [-0.5, 0.5], [6, -6]);
+  const rotateY = useTransform(sx, [-0.5, 0.5], [-6, 6]);
   const glowX = useTransform(sx, [-0.5, 0.5], ["0%", "100%"]);
   const glowY = useTransform(sy, [-0.5, 0.5], ["0%", "100%"]);
 
   const onMove = (e: React.MouseEvent<HTMLDivElement>) => {
-    if (!cardRef.current) return;
-    const r = cardRef.current.getBoundingClientRect();
-    x.set((e.clientX - r.left) / r.width - 0.5);
-    y.set((e.clientY - r.top) / r.height - 0.5);
+    if (!tiltRef.current) return;
+    const r = tiltRef.current.getBoundingClientRect();
+    mx.set((e.clientX - r.left) / r.width - 0.5);
+    my.set((e.clientY - r.top) / r.height - 0.5);
   };
-  const onLeave = () => { x.set(0); y.set(0); };
+  const onLeave = () => { mx.set(0); my.set(0); };
 
   return (
     <motion.div
-      ref={cardRef}
-      initial={{ opacity: 0, y: 60 }}
+      ref={containerRef}
+      initial={{ opacity: 0, y: 50 }}
       animate={inView ? { opacity: 1, y: 0 } : {}}
-      transition={{ duration: 0.75, delay: index * 0.15, ease: [0.2, 0.8, 0.2, 1] }}
+      transition={{ duration: 0.7, delay: index * 0.12, ease: [0.2, 0.8, 0.2, 1] }}
       style={{ perspective: 1200 }}
     >
       <motion.div
-        ref={cardRef}
+        ref={tiltRef}
         onMouseMove={onMove}
-        onMouseLeave={() => { onLeave(); setHovered(false); }}
-        style={{ rotateX, rotateY, transformStyle: "preserve-3d" }}
-        className="glass rounded-2xl overflow-hidden flex flex-col h-full group cursor-pointer"
+        onMouseLeave={onLeave}
         onClick={() => setExpanded(!expanded)}
+        style={{
+          rotateX,
+          rotateY,
+          transformStyle: "preserve-3d",
+          background: "var(--bg2)",
+          border: "1px solid var(--border)",
+          display: "flex",
+          flexDirection: "column",
+          height: "100%",
+          cursor: "pointer",
+          position: "relative",
+          overflow: "hidden",
+        }}
+        className="group"
       >
-        {/* Spotlight glow */}
+        {/* Spotlight */}
         <motion.div
-          className="absolute inset-0 opacity-0 group-hover:opacity-100 pointer-events-none transition-opacity duration-300 rounded-2xl z-10"
+          className="absolute inset-0 opacity-0 group-hover:opacity-100 pointer-events-none z-10 transition-opacity duration-300"
           style={{
-            background: `radial-gradient(circle at ${glowX} ${glowY}, rgba(59,130,246,0.08) 0%, transparent 60%)`,
+            background: `radial-gradient(circle at ${glowX} ${glowY}, rgba(29,78,216,0.06) 0%, transparent 60%)`,
           }}
         />
 
         {/* Image */}
-        <div className="relative overflow-hidden h-64 shrink-0">
-          <img src={project.image} alt={content.title} className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-105" />
-          <div className="absolute inset-0 bg-gradient-to-t from-[#0a0a2e] via-[#0a0a2e]/30 to-transparent" />
-          <div className="absolute top-4 left-4 flex flex-wrap gap-2">
+        <div style={{ height: 220, overflow: "hidden", background: "var(--bg3)", position: "relative", flexShrink: 0 }}>
+          {project.image ? (
+            <img
+              src={project.image}
+              alt={content.title}
+              style={{
+                width: "100%",
+                height: "100%",
+                objectFit: "cover",
+                filter: "saturate(0.88)",
+                transition: "transform 0.7s ease",
+              }}
+              className="group-hover:scale-105"
+            />
+          ) : (
+            <div
+              style={{
+                width: "100%",
+                height: "100%",
+                display: "flex",
+                alignItems: "center",
+                justifyContent: "center",
+              }}
+            >
+              <span
+                style={{
+                  fontFamily: "var(--font-serif)",
+                  fontSize: 32,
+                  color: "var(--muted)",
+                  fontStyle: "italic",
+                  padding: 24,
+                  textAlign: "center",
+                }}
+              >
+                {content.title}
+              </span>
+            </div>
+          )}
+          {/* Tags overlay */}
+          <div
+            style={{
+              position: "absolute",
+              top: 16,
+              left: 16,
+              display: "flex",
+              gap: 6,
+              flexWrap: "wrap",
+              zIndex: 2,
+            }}
+          >
             {project.tags.map((tag) => (
-              <span key={tag} className="font-mono text-[10px] text-primary border border-primary/30 bg-primary/10 backdrop-blur-sm px-2 py-0.5 rounded">
+              <span
+                key={tag}
+                style={{
+                  fontFamily: "var(--font-mono)",
+                  fontSize: 9,
+                  letterSpacing: "0.12em",
+                  textTransform: "uppercase",
+                  color: "var(--accent)",
+                  border: "1px solid rgba(29,78,216,0.35)",
+                  background: "rgba(245,241,235,0.88)",
+                  backdropFilter: "blur(4px)",
+                  padding: "4px 10px",
+                  fontWeight: 500,
+                }}
+              >
                 {tag}
               </span>
             ))}
@@ -111,40 +149,99 @@ function TiltCard({
         </div>
 
         {/* Content */}
-        <div className="p-6 flex flex-col gap-4 flex-1 relative z-20">
-          <h3 className="text-xl font-black text-white leading-tight">{content.title}</h3>
-          <p className="text-white/45 text-sm leading-relaxed">{content.desc}</p>
-
-          <motion.div
-            animate={{ height: expanded ? "auto" : 0, opacity: expanded ? 1 : 0 }}
-            initial={false}
-            transition={{ duration: 0.4, ease: [0.2, 0.8, 0.2, 1] }}
-            className="overflow-hidden"
+        <div
+          style={{
+            padding: "24px 28px 28px",
+            display: "flex",
+            flexDirection: "column",
+            gap: 12,
+            flex: 1,
+            position: "relative",
+            zIndex: 20,
+          }}
+        >
+          <h3
+            style={{
+              fontFamily: "var(--font-serif)",
+              fontSize: 22,
+              fontWeight: 700,
+              color: "var(--fg)",
+              lineHeight: 1.2,
+            }}
           >
-            <div className="pt-4 border-t border-white/8 text-white/55 text-sm leading-relaxed">
-              {content.more}
-            </div>
-          </motion.div>
+            {content.title}
+          </h3>
 
-          {project.pdf && (
-            <a
-              href={project.pdf}
-              target="_blank"
-              rel="noopener noreferrer"
-              onClick={(e) => e.stopPropagation()}
-              className="mt-auto self-start font-mono text-[11px] text-primary border border-primary/30 px-4 py-2 rounded-full hover:bg-primary/10 hover:border-primary/60 transition-all duration-300"
+          <p style={{ fontSize: 13, color: "var(--muted)", lineHeight: 1.7 }}>
+            {content.desc}
+          </p>
+
+          <AnimatePresence initial={false}>
+            {expanded && (
+              <motion.div
+                initial={{ height: 0, opacity: 0 }}
+                animate={{ height: "auto", opacity: 1 }}
+                exit={{ height: 0, opacity: 0 }}
+                transition={{ duration: 0.35, ease: [0.2, 0.8, 0.2, 1] }}
+                style={{ overflow: "hidden" }}
+              >
+                <div
+                  style={{
+                    paddingTop: 16,
+                    borderTop: "1px solid var(--border)",
+                    fontSize: 13,
+                    color: "var(--muted)",
+                    lineHeight: 1.75,
+                  }}
+                >
+                  {content.more}
+                </div>
+              </motion.div>
+            )}
+          </AnimatePresence>
+
+          <div style={{ display: "flex", gap: 10, flexWrap: "wrap", marginTop: "auto", paddingTop: 8 }}>
+            {project.pdf && (
+              <a
+                href={project.pdf}
+                target="_blank"
+                rel="noopener noreferrer"
+                onClick={(e) => e.stopPropagation()}
+                style={{
+                  fontFamily: "var(--font-mono)",
+                  fontSize: 10,
+                  letterSpacing: "0.08em",
+                  textTransform: "uppercase",
+                  color: "var(--accent)",
+                  border: "1px solid rgba(29,78,216,0.25)",
+                  padding: "8px 16px",
+                  textDecoration: "none",
+                  transition: "background 0.2s, border-color 0.2s",
+                }}
+              >
+                {isEn ? "View PDF →" : "查看PDF →"}
+              </a>
+            )}
+            <button
+              onClick={(e) => { e.stopPropagation(); setExpanded(!expanded); }}
+              style={{
+                fontFamily: "var(--font-mono)",
+                fontSize: 10,
+                letterSpacing: "0.08em",
+                textTransform: "uppercase",
+                color: "var(--muted)",
+                border: "1px solid var(--border)",
+                padding: "8px 16px",
+                background: "transparent",
+                cursor: "pointer",
+                transition: "background 0.2s, color 0.2s",
+              }}
             >
-              {lang === "en" ? "VIEW_PDF_" : "查看PDF_"}
-            </a>
-          )}
-          <button
-            onClick={(e) => { e.stopPropagation(); setExpanded(!expanded); }}
-            className="mt-auto self-start font-mono text-[11px] text-primary border border-primary/30 px-4 py-2 rounded-full hover:bg-primary/10 hover:border-primary/60 transition-all duration-300"
-          >
-            {expanded
-              ? lang === "en" ? "COLLAPSE_" : "收合內容_"
-              : lang === "en" ? "VIEW_MORE_" : "查看更多_"}
-          </button>
+              {expanded
+                ? (isEn ? "Collapse" : "收合")
+                : (isEn ? "Read More →" : "閱讀更多 →")}
+            </button>
+          </div>
         </div>
       </motion.div>
     </motion.div>
@@ -158,42 +255,78 @@ export default function ProjectsPage() {
   const inView = useInView(titleRef, { once: true });
 
   return (
-    <div className="min-h-screen bg-[radial-gradient(ellipse_80%_70%_at_50%_0%,#0a0a2e,transparent)]">
+    <div style={{ background: "var(--bg)", minHeight: "100vh" }}>
       <Cursor />
       <Nav lang={lang} setLang={setLang} />
 
-      <section className="pt-32 pb-32 px-6 relative overflow-hidden">
-        {/* Watermark */}
-        <div className="absolute inset-0 flex items-center justify-center pointer-events-none select-none overflow-hidden">
-          <span className="text-[20vw] font-black text-white/[0.015] whitespace-nowrap leading-none tracking-[-0.05em]">
-            PROJECTS
-          </span>
-        </div>
-
-        {/* Scanline overlay */}
-        <div className="scanlines absolute inset-0 pointer-events-none" />
-
-        <div className="max-w-6xl mx-auto relative z-10">
-          <motion.h2
+      <section
+        style={{
+          paddingTop: 120,
+          paddingBottom: 100,
+          paddingLeft: "max(32px, 4vw)",
+          paddingRight: "max(32px, 4vw)",
+        }}
+      >
+        {/* Page header */}
+        <div style={{ marginBottom: 72 }}>
+          <motion.div
+            initial={{ opacity: 0, x: -20 }}
+            animate={{ opacity: 1, x: 0 }}
+            transition={{ duration: 0.5 }}
+            style={{
+              fontFamily: "var(--font-mono)",
+              fontSize: 9,
+              letterSpacing: "0.3em",
+              textTransform: "uppercase",
+              color: "var(--muted)",
+              marginBottom: 16,
+              display: "flex",
+              alignItems: "center",
+              gap: 10,
+              fontWeight: 500,
+            }}
+          >
+            <span style={{ width: 20, height: 1, background: "var(--accent)" }} />
+            {isEn ? "Selected Works" : "精選作品"}
+          </motion.div>
+          <motion.h1
             ref={titleRef}
             initial={{ opacity: 0, y: 30 }}
             animate={inView ? { opacity: 1, y: 0 } : {}}
             transition={{ duration: 0.7, ease: [0.2, 0.8, 0.2, 1] }}
-            className="text-[clamp(2.5rem,8vw,4.5rem)] font-black tracking-[-1px] sm:tracking-[-3px] uppercase text-center mb-6 text-white/90"
+            style={{
+              fontFamily: "var(--font-serif)",
+              fontSize: "clamp(48px, 7vw, 88px)",
+              fontWeight: 700,
+              lineHeight: 0.9,
+              letterSpacing: "-0.025em",
+              color: "var(--fg)",
+            }}
           >
-            {isEn ? "MISSION_GALLERY" : "技術專案實錄"}
-          </motion.h2>
-          <p className="text-center text-white/30 text-sm font-mono mb-20 tracking-widest">
-            {isEn ? "SELECTED_WORKS" : "精選作品"}
-          </p>
+            {isEn ? "Mission Gallery" : "任務展示"}
+          </motion.h1>
+        </div>
 
-          <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-8">
-            {PROJECTS.map((p, i) => (
-              <TiltCard key={i} project={p} lang={lang} index={i} />
-            ))}
-          </div>
+        <div className="projects-grid">
+          {PROJECTS.map((p, i) => (
+            <TiltCard key={i} project={p} lang={lang} index={i} />
+          ))}
         </div>
       </section>
+
+      <footer
+        style={{
+          padding: "28px max(32px, 4vw)",
+          textAlign: "center",
+          fontFamily: "var(--font-mono)",
+          fontSize: 11,
+          color: "var(--muted)",
+          borderTop: "1px solid var(--border)",
+          letterSpacing: "0.05em",
+        }}
+      >
+        <span style={{ color: "var(--accent)" }}>©</span> 2026 LIN, SHU-JEN
+      </footer>
     </div>
   );
 }

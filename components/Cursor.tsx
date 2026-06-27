@@ -22,19 +22,26 @@ export default function Cursor() {
 
   return (
     <>
+      {/* Small dot */}
       <motion.div
-        className="fixed top-0 left-0 w-2 h-2 bg-primary rounded-full pointer-events-none z-[9999]"
-        style={{ x: sx, y: sy, translateX: "-50%", translateY: "-50%" }}
-      />
-      <motion.div
-        className="fixed top-0 left-0 w-9 h-9 rounded-full pointer-events-none z-[9998]"
+        className="fixed top-0 left-0 pointer-events-none z-[9999]"
         style={{
-          x: rx,
-          y: ry,
-          translateX: "-50%",
-          translateY: "-50%",
-          border: "1px solid rgba(59,130,246,0.5)",
-          boxShadow: "0 0 16px rgba(59,130,246,0.25)",
+          x: sx, y: sy,
+          translateX: "-50%", translateY: "-50%",
+          width: 6, height: 6,
+          borderRadius: "50%",
+          background: "var(--accent)",
+        }}
+      />
+      {/* Outer ring */}
+      <motion.div
+        className="fixed top-0 left-0 pointer-events-none z-[9998]"
+        style={{
+          x: rx, y: ry,
+          translateX: "-50%", translateY: "-50%",
+          width: 32, height: 32,
+          borderRadius: "50%",
+          border: "1px solid rgba(29,78,216,0.35)",
         }}
       />
     </>

@@ -4,85 +4,7 @@ import { motion, useInView, AnimatePresence } from "framer-motion";
 import { useLang } from "@/app/providers";
 import Nav from "@/components/Nav";
 import Cursor from "@/components/Cursor";
-
-type CertType = "link" | "preview";
-
-interface Cert {
-  category: string;
-  tag: string;
-  tagColor: string;
-  title: string;
-  en: string;
-  zh: string;
-  href?: string;
-  image?: string;
-  btnEn: string;
-  btnZh: string;
-  type: CertType;
-}
-
-const CERTS: Cert[] = [
-  {
-    category: "NVIDIA_DLI",
-    tag: "NVIDIA_DLI",
-    tagColor: "#3b82f6",
-    title: "Isaac for Accelerated Robotics",
-    en: "Official certification for deploying AI robotics workflows using NVIDIA Isaac.",
-    zh: "NVIDIA 官方認證，掌握使用 Isaac 部署 AI 機器人工作流之核心能力。",
-    href: "https://learn.nvidia.com/certificates?id=AOuaSDlrRjSNIw37SgD1VQ",
-    btnEn: "> VERIFY_CERTIFICATE",
-    btnZh: "> 官方系統驗證",
-    type: "link",
-  },
-  {
-    category: "NVIDIA_DLI",
-    tag: "NVIDIA_DLI",
-    tagColor: "#3b82f6",
-    title: "OpenUSD: Stages, Prims & Attributes",
-    en: "Mastery of Universal Scene Description for Omniverse Digital Twin environments.",
-    zh: "精通通用場景描述 (USD)，用於建構 Omniverse 數位孿生底層環境。",
-    href: "https://learn.nvidia.com/certificates?id=1DHB-ztRROWGqdjyu6qqTQ",
-    btnEn: "> VERIFY_CERTIFICATE",
-    btnZh: "> 官方系統驗證",
-    type: "link",
-  },
-  {
-    category: "NVIDIA_DLI",
-    tag: "NVIDIA_DLI",
-    tagColor: "#3b82f6",
-    title: "AI on Jetson Nano",
-    en: "Deployment of deep learning models on Edge AI hardware architectures.",
-    zh: "具備在 Edge AI 邊緣硬體架構上部署深度學習模型之能力。",
-    href: "https://learn.nvidia.com/certificates?id=EN5-FdNJT_KR9akW3bacrg",
-    btnEn: "> VERIFY_CERTIFICATE",
-    btnZh: "> 官方系統驗證",
-    type: "link",
-  },
-  {
-    category: "LANGUAGE",
-    tag: "LANGUAGE_PRO",
-    tagColor: "#f59e0b",
-    title: "Duolingo English Test",
-    en: "Certified English proficiency for international technical communication.",
-    zh: "國際英語能力認證，具備流暢的跨國技術溝通能力。",
-    href: "https://certs.duolingo.com/tlegwwbno75h9itb",
-    btnEn: "> VIEW_SCORE_REPORT",
-    btnZh: "> 查看成績證明",
-    type: "link",
-  },
-  {
-    category: "HARDWARE",
-    tag: "HARDWARE_OP",
-    tagColor: "#10b981",
-    title: "DJI Drone Professional Training",
-    en: "Certified operational proficiency for commercial UAV deployment.",
-    zh: "大疆專業無人機操作培訓，具備商用無人機部署與操作能力。",
-    image: "/assets/dji_cert.pdf",
-    btnEn: "[ ] PREVIEW_DOCUMENT",
-    btnZh: "[ ] 預覽授權文件",
-    type: "preview",
-  },
-];
+import { CERTS, type Cert } from "@/lib/data";
 
 const CATEGORIES = ["ALL", "NVIDIA_DLI", "LANGUAGE", "HARDWARE"];
 
@@ -99,6 +21,7 @@ function CertCard({
 }) {
   const ref = useRef(null);
   const inView = useInView(ref, { once: true, margin: "-60px" });
+  const isEn = lang === "en";
 
   return (
     <motion.div
@@ -106,25 +29,50 @@ function CertCard({
       initial={{ opacity: 0, y: 40 }}
       animate={inView ? { opacity: 1, y: 0 } : {}}
       transition={{ duration: 0.6, delay: index * 0.1, ease: [0.2, 0.8, 0.2, 1] }}
-      whileHover={{ scale: 1.03, boxShadow: "0 0 30px rgba(59,130,246,0.15)" }}
-      className="glass rounded-xl p-6 flex flex-col gap-4 cursor-default group"
-      style={{ borderLeft: `3px solid ${cert.tagColor}25` }}
+      whileHover={{ y: -3 }}
+      style={{
+        background: "var(--bg2)",
+        border: "1px solid var(--border)",
+        borderLeft: `3px solid ${cert.tagColor}`,
+        padding: "28px 24px",
+        display: "flex",
+        flexDirection: "column",
+        gap: 14,
+        transition: "box-shadow 0.3s",
+      }}
     >
+      {/* Tag badge */}
       <div
-        className="font-mono text-[10px] px-2 py-1 rounded w-fit border"
         style={{
+          fontFamily: "var(--font-mono)",
+          fontSize: 9,
+          letterSpacing: "0.15em",
+          textTransform: "uppercase",
+          padding: "5px 12px",
+          border: `1px solid ${cert.tagColor}35`,
           color: cert.tagColor,
-          borderColor: `${cert.tagColor}35`,
-          background: `${cert.tagColor}10`,
+          background: `${cert.tagColor}12`,
+          width: "fit-content",
+          fontWeight: 500,
         }}
       >
         {cert.tag}
       </div>
 
-      <h3 className="text-lg font-black text-white leading-snug">{cert.title}</h3>
+      <h3
+        style={{
+          fontFamily: "var(--font-serif)",
+          fontSize: 21,
+          fontWeight: 700,
+          color: "var(--fg)",
+          lineHeight: 1.2,
+        }}
+      >
+        {cert.title}
+      </h3>
 
-      <p className="text-white/35 text-sm leading-relaxed flex-1">
-        {lang === "en" ? cert.en : cert.zh}
+      <p style={{ fontSize: 13, color: "var(--muted)", lineHeight: 1.75, flex: 1 }}>
+        {isEn ? cert.en : cert.zh}
       </p>
 
       {cert.type === "link" ? (
@@ -132,16 +80,41 @@ function CertCard({
           href={cert.href}
           target="_blank"
           rel="noopener noreferrer"
-          className="font-mono text-[11px] text-primary border border-primary/25 px-4 py-2.5 rounded text-center hover:bg-primary/10 hover:border-primary/50 transition-all duration-300"
+          style={{
+            fontFamily: "var(--font-mono)",
+            fontSize: 10,
+            letterSpacing: "0.08em",
+            textTransform: "uppercase",
+            color: "var(--accent)",
+            border: "1px solid rgba(29,78,216,0.25)",
+            padding: "10px 16px",
+            textAlign: "center",
+            textDecoration: "none",
+            display: "block",
+            transition: "background 0.2s",
+          }}
         >
-          {lang === "en" ? cert.btnEn : cert.btnZh}
+          {isEn ? cert.btnEn : cert.btnZh}
         </a>
       ) : (
         <button
           onClick={() => cert.image && onPreview(cert.image)}
-          className="font-mono text-[11px] text-primary border border-primary/25 px-4 py-2.5 rounded text-center hover:bg-primary/10 hover:border-primary/50 transition-all duration-300"
+          style={{
+            fontFamily: "var(--font-mono)",
+            fontSize: 10,
+            letterSpacing: "0.08em",
+            textTransform: "uppercase",
+            color: "var(--accent)",
+            border: "1px solid rgba(29,78,216,0.25)",
+            padding: "10px 16px",
+            textAlign: "center",
+            background: "transparent",
+            cursor: "pointer",
+            width: "100%",
+            transition: "background 0.2s",
+          }}
         >
-          {lang === "en" ? cert.btnEn : cert.btnZh}
+          {isEn ? cert.btnEn : cert.btnZh}
         </button>
       )}
     </motion.div>
@@ -161,102 +134,185 @@ export default function CertificatesPage() {
     : CERTS.filter((c) => c.category === activeCategory);
 
   return (
-    <div className="min-h-screen bg-[radial-gradient(ellipse_70%_50%_at_50%_50%,rgba(59,130,246,0.04),transparent)]">
+    <div style={{ background: "var(--bg)", minHeight: "100vh" }}>
       <Cursor />
       <Nav lang={lang} setLang={setLang} />
 
-      <section className="pt-32 pb-32 px-6 relative overflow-hidden">
-        {/* Watermark */}
-        <div className="absolute inset-0 flex items-center justify-center pointer-events-none select-none overflow-hidden">
-          <span className="text-[20vw] font-black text-white/[0.015] whitespace-nowrap leading-none tracking-[-0.05em]">
-            CERTIFICATES
-          </span>
-        </div>
+      <section
+        style={{
+          paddingTop: 120,
+          paddingBottom: 100,
+          paddingLeft: "max(32px, 4vw)",
+          paddingRight: "max(32px, 4vw)",
+        }}
+      >
+        {/* Header */}
+        <div style={{ marginBottom: 56 }}>
+          <motion.div
+            initial={{ opacity: 0, x: -20 }}
+            animate={{ opacity: 1, x: 0 }}
+            transition={{ duration: 0.5 }}
+            style={{
+              fontFamily: "var(--font-mono)",
+              fontSize: 9,
+              letterSpacing: "0.3em",
+              textTransform: "uppercase",
+              color: "var(--muted)",
+              marginBottom: 16,
+              display: "flex",
+              alignItems: "center",
+              gap: 10,
+              fontWeight: 500,
+            }}
+          >
+            <span style={{ width: 20, height: 1, background: "var(--accent)" }} />
+            {isEn ? "Verified Credentials" : "已驗證資格"}
+          </motion.div>
 
-        <div className="max-w-6xl mx-auto relative z-10">
-          <motion.h2
+          <motion.h1
             ref={titleRef}
             initial={{ opacity: 0, y: 30 }}
             animate={inView ? { opacity: 1, y: 0 } : {}}
             transition={{ duration: 0.7, ease: [0.2, 0.8, 0.2, 1] }}
-            className="text-[clamp(2.5rem,8vw,4.5rem)] font-black tracking-[-1px] sm:tracking-[-3px] uppercase text-center mb-6 text-white/90"
+            style={{
+              fontFamily: "var(--font-serif)",
+              fontSize: "clamp(48px, 7vw, 88px)",
+              fontWeight: 700,
+              lineHeight: 0.9,
+              letterSpacing: "-0.025em",
+              color: "var(--fg)",
+            }}
           >
-            {isEn ? "SYSTEM_CERTIFICATES" : "專業認證與授權"}
-          </motion.h2>
-          <p className="text-center text-white/30 text-sm font-mono mb-8 tracking-widest">
-            {isEn ? "VERIFIED_CREDENTIALS" : "已驗證資格"}
-          </p>
+            {isEn ? "Certificates" : "專業認證"}
+          </motion.h1>
+        </div>
 
-          {/* Category filter */}
-          <div className="flex justify-center gap-3 mb-16">
-            {CATEGORIES.map((cat) => (
-              <button
-                key={cat}
-                onClick={() => setActiveCategory(cat)}
-                className={`font-mono text-[10px] px-4 py-2 rounded-full border transition-all duration-300 ${
-                  activeCategory === cat
-                    ? "text-primary border-primary/40 bg-primary/10"
-                    : "text-white/30 border-white/10 hover:text-white/60 hover:border-white/30"
-                }`}
-              >
-                {cat === "ALL" ? (isEn ? "ALL" : "全部") : cat}
-              </button>
-            ))}
-          </div>
+        {/* Category filter */}
+        <div style={{ display: "flex", gap: 8, marginBottom: 52, flexWrap: "wrap" }}>
+          {CATEGORIES.map((cat) => (
+            <button
+              key={cat}
+              onClick={() => setActiveCategory(cat)}
+              style={{
+                fontFamily: "var(--font-mono)",
+                fontSize: 9,
+                letterSpacing: "0.15em",
+                textTransform: "uppercase",
+                padding: "8px 18px",
+                border: activeCategory === cat
+                  ? "1px solid var(--accent)"
+                  : "1px solid var(--border)",
+                color: activeCategory === cat ? "var(--accent)" : "var(--muted)",
+                background: activeCategory === cat ? "var(--accent-bg)" : "transparent",
+                cursor: "pointer",
+                fontWeight: 500,
+                transition: "all 0.2s",
+              }}
+            >
+              {cat === "ALL" ? (isEn ? "All" : "全部") : cat}
+            </button>
+          ))}
+        </div>
 
-          <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-6">
+        <motion.div layout className="certs-grid">
+          <AnimatePresence mode="popLayout">
             {filtered.map((c, i) => (
               <CertCard key={c.title} cert={c} lang={lang} index={i} onPreview={setPreview} />
             ))}
-          </div>
-        </div>
-
-        {/* Modal */}
-        <AnimatePresence>
-          {preview && (
-            <motion.div
-              initial={{ opacity: 0 }}
-              animate={{ opacity: 1 }}
-              exit={{ opacity: 0 }}
-              transition={{ duration: 0.2 }}
-              className="fixed inset-0 bg-black/88 backdrop-blur-xl z-[9999] flex items-center justify-center p-4"
-              onClick={() => setPreview(null)}
-            >
-              <motion.div
-                initial={{ scale: 0.85, opacity: 0 }}
-                animate={{ scale: 1, opacity: 1 }}
-                exit={{ scale: 0.85, opacity: 0 }}
-                transition={{ type: "spring", stiffness: 280, damping: 24 }}
-                className="relative max-w-3xl w-full"
-                onClick={(e) => e.stopPropagation()}
-              >
-                <button
-                  onClick={() => setPreview(null)}
-                  className="absolute -top-4 -right-4 w-9 h-9 bg-primary rounded-full text-white font-bold flex items-center justify-center z-10 text-lg leading-none"
-                  style={{ boxShadow: "0 0 20px rgba(59,130,246,0.6)" }}
-                >
-                  ×
-                </button>
-                {preview.endsWith(".pdf") ? (
-                  <embed
-                    src={preview}
-                    type="application/pdf"
-                    className="w-full rounded-xl"
-                    style={{ height: "70vh", border: "2px solid rgba(59,130,246,0.4)", boxShadow: "0 0 50px rgba(59,130,246,0.25)" }}
-                  />
-                ) : (
-                  <img
-                    src={preview}
-                    alt="Certificate preview"
-                    className="w-full rounded-xl"
-                    style={{ border: "2px solid rgba(59,130,246,0.4)", boxShadow: "0 0 50px rgba(59,130,246,0.25)" }}
-                  />
-                )}
-              </motion.div>
-            </motion.div>
-          )}
-        </AnimatePresence>
+          </AnimatePresence>
+        </motion.div>
       </section>
+
+      {/* PDF / image modal */}
+      <AnimatePresence>
+        {preview && (
+          <motion.div
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            transition={{ duration: 0.2 }}
+            onClick={() => setPreview(null)}
+            style={{
+              position: "fixed",
+              inset: 0,
+              background: "rgba(13,11,9,0.8)",
+              backdropFilter: "blur(16px)",
+              zIndex: 9999,
+              display: "flex",
+              alignItems: "center",
+              justifyContent: "center",
+              padding: 24,
+            }}
+          >
+            <motion.div
+              initial={{ scale: 0.88, opacity: 0 }}
+              animate={{ scale: 1, opacity: 1 }}
+              exit={{ scale: 0.88, opacity: 0 }}
+              transition={{ type: "spring", stiffness: 280, damping: 24 }}
+              style={{ position: "relative", maxWidth: 800, width: "100%" }}
+              onClick={(e) => e.stopPropagation()}
+            >
+              <button
+                onClick={() => setPreview(null)}
+                style={{
+                  position: "absolute",
+                  top: -16,
+                  right: -16,
+                  width: 36,
+                  height: 36,
+                  background: "var(--accent)",
+                  color: "#fff",
+                  border: "none",
+                  borderRadius: "50%",
+                  cursor: "pointer",
+                  fontSize: 18,
+                  fontWeight: 700,
+                  display: "flex",
+                  alignItems: "center",
+                  justifyContent: "center",
+                  zIndex: 10,
+                }}
+              >
+                ×
+              </button>
+              {preview.endsWith(".pdf") ? (
+                <embed
+                  src={preview}
+                  type="application/pdf"
+                  style={{
+                    width: "100%",
+                    height: "72vh",
+                    border: "2px solid rgba(29,78,216,0.35)",
+                  }}
+                />
+              ) : (
+                <img
+                  src={preview}
+                  alt="Certificate preview"
+                  style={{
+                    width: "100%",
+                    border: "2px solid rgba(29,78,216,0.35)",
+                  }}
+                />
+              )}
+            </motion.div>
+          </motion.div>
+        )}
+      </AnimatePresence>
+
+      <footer
+        style={{
+          padding: "28px max(32px, 4vw)",
+          textAlign: "center",
+          fontFamily: "var(--font-mono)",
+          fontSize: 11,
+          color: "var(--muted)",
+          borderTop: "1px solid var(--border)",
+          letterSpacing: "0.05em",
+        }}
+      >
+        <span style={{ color: "var(--accent)" }}>©</span> 2026 LIN, SHU-JEN
+      </footer>
     </div>
   );
 }
