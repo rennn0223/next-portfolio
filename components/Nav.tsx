@@ -6,11 +6,11 @@ import { usePathname } from "next/navigation";
 import type { Lang } from "@/app/providers";
 
 const NAV_ITEMS = [
-  { id: "home", labelEn: "HOME", labelZh: "首頁" },
-  { id: "projects", labelEn: "PROJECTS", labelZh: "專案" },
-  { id: "timeline", labelEn: "TIMELINE", labelZh: "時間軸" },
-  { id: "certificates", labelEn: "CERTS", labelZh: "認證" },
-  { id: "contact", labelEn: "CONTACT", labelZh: "聯絡" },
+  { id: "home",         labelEn: "Home",         labelZh: "首頁" },
+  { id: "projects",     labelEn: "Projects",      labelZh: "專案" },
+  { id: "timeline",     labelEn: "Timeline",      labelZh: "時間軸" },
+  { id: "certificates", labelEn: "Certificates",  labelZh: "認證" },
+  { id: "contact",      labelEn: "Contact",       labelZh: "聯絡" },
 ];
 
 const PAGE_PATHS: Record<string, string> = {
@@ -24,11 +24,9 @@ const PAGE_PATHS: Record<string, string> = {
 export default function Nav({
   lang,
   setLang,
-  title,
 }: {
   lang: Lang;
   setLang: (l: Lang) => void;
-  title?: string;
 }) {
   const pathname = usePathname();
   const [mobileOpen, setMobileOpen] = useState(false);
@@ -37,52 +35,89 @@ export default function Nav({
 
   return (
     <motion.nav
-      initial={{ y: -60, opacity: 0 }}
+      initial={{ y: -64, opacity: 0 }}
       animate={{ y: 0, opacity: 1 }}
       transition={{ duration: 0.6, ease: [0.2, 0.8, 0.2, 1] }}
       className="fixed top-0 left-0 right-0 z-50"
+      style={{
+        background: "rgba(245,241,235,0.92)",
+        backdropFilter: "blur(12px)",
+        borderBottom: "1px solid rgba(13,11,9,0.1)",
+        height: 64,
+        display: "flex",
+        alignItems: "center",
+      }}
     >
-      <div className="max-w-6xl mx-auto px-6 h-16 flex items-center justify-between">
-        <Link href="/" className="flex items-center gap-2 shrink-0">
-          <img src="/assets/nvidia.png" alt="" className="h-5 brightness-0 invert opacity-60 hover:opacity-90 transition-opacity" />
-          <span className="text-white/15 text-xs">×</span>
-          <img src="/assets/nchu.png" alt="" className="h-5 brightness-0 invert opacity-60 hover:opacity-90 transition-opacity" />
-          <span className="text-white/15 text-xs">×</span>
-          <img src="/assets/msi.png" alt="" className="h-5 brightness-0 invert opacity-60 hover:opacity-90 transition-opacity" />
+      <div className="w-full max-w-7xl mx-auto px-8 flex items-center justify-between">
+        {/* Logo */}
+        <Link href="/" className="flex items-center shrink-0">
+          <img
+            src="/assets/partnership.jpeg"
+            alt="NVIDIA GTC × NCHU × MSI"
+            style={{
+              height: 30,
+              objectFit: "contain",
+              mixBlendMode: "multiply",
+            }}
+          />
         </Link>
 
         {/* Desktop links */}
-        <div className="hidden md:flex items-center gap-8">
+        <div className="hidden md:flex items-center gap-9">
           {NAV_ITEMS.map((item) => (
             <Link
               key={item.id}
               href={PAGE_PATHS[item.id]}
-              className={`font-mono text-[11px] tracking-widest relative transition-all duration-300 pb-1 ${
-                active === item.id ? "text-primary" : "text-white/35 hover:text-white/70"
-              }`}
+              className="relative pb-1"
+              style={{
+                fontFamily: "var(--font-sans)",
+                fontSize: 11,
+                fontWeight: 500,
+                letterSpacing: "0.08em",
+                textTransform: "uppercase",
+                color: active === item.id ? "var(--fg)" : "#5a5248",
+                textDecoration: "none",
+                transition: "color 0.3s",
+              }}
             >
               {lang === "en" ? item.labelEn : item.labelZh}
               {active === item.id && (
                 <motion.div
-                  layoutId="nav-underline"
-                  className="absolute -bottom-0.5 left-0 right-0 h-px bg-primary"
-                  style={{ boxShadow: "0 0 8px rgba(59,130,246,0.9)" }}
+                  layoutId="nav-indicator"
+                  className="absolute -bottom-1 left-0 right-0"
+                  style={{ height: 1.5, background: "var(--accent)" }}
                 />
               )}
             </Link>
           ))}
-          <button
-            onClick={() => setLang(lang === "en" ? "zh" : "en")}
-            className="font-mono text-[11px] text-white/35 hover:text-accent border border-white/10 hover:border-accent/40 px-3 py-1 rounded transition-all duration-300"
-          >
-            {lang === "en" ? "中文" : "EN"}
-          </button>
         </div>
+
+        {/* Lang toggle */}
+        <button
+          onClick={() => setLang(lang === "en" ? "zh" : "en")}
+          className="hidden md:block"
+          style={{
+            fontFamily: "var(--font-mono)",
+            fontSize: 10,
+            fontWeight: 500,
+            letterSpacing: "0.08em",
+            border: "1px solid rgba(13,11,9,0.12)",
+            padding: "7px 16px",
+            color: "var(--muted)",
+            background: "transparent",
+            cursor: "pointer",
+            transition: "border-color 0.2s, color 0.2s",
+          }}
+        >
+          {lang === "en" ? "中文" : "EN"}
+        </button>
 
         {/* Mobile toggle */}
         <button
-          className="md:hidden text-white/60 text-lg"
+          className="md:hidden"
           onClick={() => setMobileOpen(!mobileOpen)}
+          style={{ color: "var(--muted)", fontSize: 20, background: "none", border: "none", cursor: "pointer" }}
+          aria-label="Toggle menu"
         >
           {mobileOpen ? "✕" : "☰"}
         </button>
@@ -92,27 +127,52 @@ export default function Nav({
       <AnimatePresence>
         {mobileOpen && (
           <motion.div
-            initial={{ opacity: 0, y: -10 }}
+            initial={{ opacity: 0, y: -8 }}
             animate={{ opacity: 1, y: 0 }}
-            exit={{ opacity: 0, y: -10 }}
-            transition={{ duration: 0.25 }}
-            className="md:hidden bg-[#030303]/95 backdrop-blur-2xl border-b border-white/5"
+            exit={{ opacity: 0, y: -8 }}
+            transition={{ duration: 0.22 }}
+            className="md:hidden absolute top-16 left-0 right-0"
+            style={{
+              background: "rgba(245,241,235,0.98)",
+              backdropFilter: "blur(12px)",
+              borderBottom: "1px solid rgba(13,11,9,0.1)",
+            }}
           >
-            <div className="px-6 py-4 flex flex-col gap-1">
+            <div className="px-8 py-4 flex flex-col gap-0">
               {NAV_ITEMS.map((item) => (
                 <Link
                   key={item.id}
                   href={PAGE_PATHS[item.id]}
-                  className={`text-left font-mono text-sm py-3 border-b border-white/5 transition-colors ${
-                    active === item.id ? "text-primary" : "text-white/40"
-                  }`}
+                  onClick={() => setMobileOpen(false)}
+                  style={{
+                    fontFamily: "var(--font-mono)",
+                    fontSize: 11,
+                    fontWeight: 500,
+                    letterSpacing: "0.1em",
+                    textTransform: "uppercase",
+                    color: active === item.id ? "var(--accent)" : "var(--muted)",
+                    textDecoration: "none",
+                    padding: "14px 0",
+                    borderBottom: "1px solid rgba(13,11,9,0.06)",
+                    display: "block",
+                  }}
                 >
                   {lang === "en" ? item.labelEn : item.labelZh}
                 </Link>
               ))}
               <button
-                onClick={() => setLang(lang === "en" ? "zh" : "en")}
-                className="text-left font-mono text-sm py-3 text-accent"
+                onClick={() => { setLang(lang === "en" ? "zh" : "en"); setMobileOpen(false); }}
+                style={{
+                  fontFamily: "var(--font-mono)",
+                  fontSize: 11,
+                  letterSpacing: "0.1em",
+                  color: "var(--accent)",
+                  padding: "14px 0",
+                  background: "none",
+                  border: "none",
+                  cursor: "pointer",
+                  textAlign: "left",
+                }}
               >
                 {lang === "en" ? "切換中文" : "Switch to EN"}
               </button>

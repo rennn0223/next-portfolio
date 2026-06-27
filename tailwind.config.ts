@@ -5,20 +5,28 @@ const config: Config = {
     "./pages/**/*.{js,ts,jsx,tsx,mdx}",
     "./components/**/*.{js,ts,jsx,tsx,mdx}",
     "./app/**/*.{js,ts,jsx,tsx,mdx}",
+    "./lib/**/*.{js,ts,jsx,tsx,mdx}",
   ],
   theme: {
     extend: {
       colors: {
-        primary: "#3b82f6",
-        accent: "#10b981",
-        bg: "#030303",
+        // Direction D palette
+        bg: "#f5f1eb",
+        bg2: "#ece8e0",
+        bg3: "#e0dbd2",
+        fg: "#0d0b09",
+        muted: "#3d3830",
+        primary: "#1d4ed8",
+        accent: "#1d4ed8",
       },
       fontFamily: {
-        sans: ["var(--font-sans)"],
-        mono: ["var(--font-mono)"],
+        serif: ["var(--font-serif)", "Georgia", "serif"],
+        sans: ["var(--font-sans)", "system-ui", "sans-serif"],
+        mono: ["var(--font-mono)", "monospace"],
       },
     },
   },
   plugins: [],
 };
+
 export default config;
