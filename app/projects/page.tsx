@@ -2,8 +2,6 @@
 import { useState, useRef } from "react";
 import { motion, useMotionValue, useSpring, useTransform, useInView, AnimatePresence } from "framer-motion";
 import { useLang } from "@/app/providers";
-import Nav from "@/components/Nav";
-import Cursor from "@/components/Cursor";
 import { PROJECTS } from "@/lib/data";
 
 function TiltCard({
@@ -81,6 +79,7 @@ function TiltCard({
             <img
               src={project.image}
               alt={content.title}
+              loading="lazy"
               style={{
                 width: "100%",
                 height: "100%",
@@ -249,15 +248,13 @@ function TiltCard({
 }
 
 export default function ProjectsPage() {
-  const { lang, setLang } = useLang();
+  const { lang } = useLang();
   const isEn = lang === "en";
   const titleRef = useRef(null);
   const inView = useInView(titleRef, { once: true });
 
   return (
     <div style={{ background: "var(--bg)", minHeight: "100vh" }}>
-      <Cursor />
-      <Nav lang={lang} setLang={setLang} />
 
       <section
         style={{
@@ -309,7 +306,7 @@ export default function ProjectsPage() {
 
         <div className="projects-grid">
           {PROJECTS.map((p, i) => (
-            <TiltCard key={i} project={p} lang={lang} index={i} />
+            <TiltCard key={p.en.title} project={p} lang={lang} index={i} />
           ))}
         </div>
       </section>

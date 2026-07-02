@@ -1,9 +1,7 @@
 "use client";
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { motion, useInView, AnimatePresence } from "framer-motion";
 import { useLang } from "@/app/providers";
-import Nav from "@/components/Nav";
-import Cursor from "@/components/Cursor";
 import { CERTS, type Cert } from "@/lib/data";
 
 const CATEGORIES = ["ALL", "NVIDIA_DLI", "LANGUAGE", "HARDWARE"];
@@ -26,8 +24,10 @@ function CertCard({
   return (
     <motion.div
       ref={ref}
+      layout
       initial={{ opacity: 0, y: 40 }}
       animate={inView ? { opacity: 1, y: 0 } : {}}
+      exit={{ opacity: 0, scale: 0.96 }}
       transition={{ duration: 0.6, delay: index * 0.1, ease: [0.2, 0.8, 0.2, 1] }}
       whileHover={{ y: -3 }}
       style={{
@@ -38,7 +38,6 @@ function CertCard({
         display: "flex",
         flexDirection: "column",
         gap: 14,
-        transition: "box-shadow 0.3s",
       }}
     >
       {/* Tag badge */}
@@ -122,12 +121,28 @@ function CertCard({
 }
 
 export default function CertificatesPage() {
-  const { lang, setLang } = useLang();
+  const { lang } = useLang();
   const isEn = lang === "en";
   const titleRef = useRef(null);
   const inView = useInView(titleRef, { once: true });
   const [preview, setPreview] = useState<string | null>(null);
   const [activeCategory, setActiveCategory] = useState("ALL");
+  const closeBtnRef = useRef<HTMLButtonElement>(null);
+
+  // Modal behavior: Escape closes, background scroll locks, focus moves to the close button
+  useEffect(() => {
+    if (!preview) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") setPreview(null);
+    };
+    document.addEventListener("keydown", onKey);
+    document.body.style.overflow = "hidden";
+    closeBtnRef.current?.focus();
+    return () => {
+      document.removeEventListener("keydown", onKey);
+      document.body.style.overflow = "";
+    };
+  }, [preview]);
 
   const filtered = activeCategory === "ALL"
     ? CERTS
@@ -135,8 +150,6 @@ export default function CertificatesPage() {
 
   return (
     <div style={{ background: "var(--bg)", minHeight: "100vh" }}>
-      <Cursor />
-      <Nav lang={lang} setLang={setLang} />
 
       <section
         style={{
@@ -215,7 +228,7 @@ export default function CertificatesPage() {
         </div>
 
         <motion.div layout className="certs-grid">
-          <AnimatePresence mode="popLayout">
+          <AnimatePresence>
             {filtered.map((c, i) => (
               <CertCard key={c.title} cert={c} lang={lang} index={i} onPreview={setPreview} />
             ))}
@@ -245,6 +258,9 @@ export default function CertificatesPage() {
             }}
           >
             <motion.div
+              role="dialog"
+              aria-modal="true"
+              aria-label={isEn ? "Certificate preview" : "證書預覽"}
               initial={{ scale: 0.88, opacity: 0 }}
               animate={{ scale: 1, opacity: 1 }}
               exit={{ scale: 0.88, opacity: 0 }}
@@ -253,7 +269,9 @@ export default function CertificatesPage() {
               onClick={(e) => e.stopPropagation()}
             >
               <button
+                ref={closeBtnRef}
                 onClick={() => setPreview(null)}
+                aria-label={isEn ? "Close preview" : "關閉預覽"}
                 style={{
                   position: "absolute",
                   top: -16,
@@ -276,15 +294,38 @@ export default function CertificatesPage() {
                 ×
               </button>
               {preview.endsWith(".pdf") ? (
-                <embed
-                  src={preview}
-                  type="application/pdf"
-                  style={{
-                    width: "100%",
-                    height: "72vh",
-                    border: "2px solid rgba(29,78,216,0.35)",
-                  }}
-                />
+                <div>
+                  <embed
+                    src={preview}
+                    type="application/pdf"
+                    style={{
+                      width: "100%",
+                      height: "72vh",
+                      border: "2px solid rgba(29,78,216,0.35)",
+                    }}
+                  />
+                  {/* Embedded PDFs render blank on most mobile browsers — always offer a direct link */}
+                  <a
+                    href={preview}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    style={{
+                      display: "block",
+                      marginTop: 12,
+                      fontFamily: "var(--font-mono)",
+                      fontSize: 10,
+                      letterSpacing: "0.08em",
+                      textTransform: "uppercase",
+                      color: "#fff",
+                      background: "var(--accent)",
+                      padding: "12px 16px",
+                      textAlign: "center",
+                      textDecoration: "none",
+                    }}
+                  >
+                    {isEn ? "Open PDF in new tab ↗" : "在新分頁開啟 PDF ↗"}
+                  </a>
+                </div>
               ) : (
                 <img
                   src={preview}

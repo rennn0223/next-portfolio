@@ -75,7 +75,7 @@ export default function NotFound() {
           style={{
             fontSize: "22vw",
             fontFamily: "var(--font-serif)",
-            fontWeight: 900,
+            fontWeight: 700,
             color: "rgba(13,11,9,0.03)",
             whiteSpace: "nowrap",
             lineHeight: 1,

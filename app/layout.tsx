@@ -1,8 +1,11 @@
 import type { Metadata } from "next";
 import { Cormorant_Garamond, Inter, JetBrains_Mono } from "next/font/google";
+import { cookies } from "next/headers";
 import "./globals.css";
-import { LangProvider } from "./providers";
+import { LangProvider, type Lang } from "./providers";
 import { RouterTransition } from "./transition-wrapper";
+import Nav from "@/components/Nav";
+import Cursor from "@/components/Cursor";
 
 const cormorant = Cormorant_Garamond({
   subsets: ["latin"],
@@ -15,18 +18,19 @@ const cormorant = Cormorant_Garamond({
 const inter = Inter({
   subsets: ["latin"],
   variable: "--font-sans",
-  weight: ["300", "400", "500", "600", "700"],
+  weight: ["400", "500", "600", "700"],
   display: "swap",
 });
 
 const jetbrainsMono = JetBrains_Mono({
   subsets: ["latin"],
   variable: "--font-mono",
-  weight: ["300", "400", "500", "700"],
+  weight: ["400", "500"],
   display: "swap",
 });
 
 export const metadata: Metadata = {
+  metadataBase: new URL("https://shujenlin.com"),
   title: {
     default: "LIN, SHU-JEN | Systems Architect",
     template: "%s | LIN, SHU-JEN",
@@ -65,10 +69,16 @@ export const metadata: Metadata = {
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
+  // Keep in sync with LANG_KEY in providers.tsx (can't import it — that module is "use client")
+  const cookieLang = cookies().get("portfolio-lang")?.value;
+  const initialLang: Lang = cookieLang === "zh" ? "zh" : "en";
+
   return (
-    <html lang="en">
+    <html lang={initialLang === "zh" ? "zh-Hant" : "en"}>
       <body className={`${cormorant.variable} ${inter.variable} ${jetbrainsMono.variable} font-sans`}>
-        <LangProvider>
+        <LangProvider initialLang={initialLang}>
+          <Cursor />
+          <Nav />
           <RouterTransition>
             {children}
           </RouterTransition>

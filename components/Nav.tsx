@@ -1,37 +1,28 @@
 "use client";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import type { Lang } from "@/app/providers";
+import { useLang } from "@/app/providers";
 
 const NAV_ITEMS = [
-  { id: "home",         labelEn: "Home",         labelZh: "首頁" },
-  { id: "projects",     labelEn: "Projects",      labelZh: "專案" },
-  { id: "timeline",     labelEn: "Timeline",      labelZh: "時間軸" },
-  { id: "certificates", labelEn: "Certificates",  labelZh: "認證" },
-  { id: "contact",      labelEn: "Contact",       labelZh: "聯絡" },
+  { href: "/",             labelEn: "Home",         labelZh: "首頁" },
+  { href: "/projects",     labelEn: "Projects",     labelZh: "專案" },
+  { href: "/timeline",     labelEn: "Timeline",     labelZh: "時間軸" },
+  { href: "/certificates", labelEn: "Certificates", labelZh: "認證" },
+  { href: "/contact",      labelEn: "Contact",      labelZh: "聯絡" },
 ];
 
-const PAGE_PATHS: Record<string, string> = {
-  home: "/",
-  projects: "/projects",
-  timeline: "/timeline",
-  certificates: "/certificates",
-  contact: "/contact",
-};
-
-export default function Nav({
-  lang,
-  setLang,
-}: {
-  lang: Lang;
-  setLang: (l: Lang) => void;
-}) {
+export default function Nav() {
+  const { lang, setLang } = useLang();
   const pathname = usePathname();
   const [mobileOpen, setMobileOpen] = useState(false);
 
-  const active = NAV_ITEMS.find((item) => PAGE_PATHS[item.id] === pathname)?.id ?? "home";
+  const active = NAV_ITEMS.find((item) => item.href === pathname)?.href;
+
+  useEffect(() => {
+    setMobileOpen(false);
+  }, [pathname]);
 
   return (
     <motion.nav
@@ -54,8 +45,11 @@ export default function Nav({
           <img
             src="/assets/partnership.jpeg"
             alt="NVIDIA GTC × NCHU × MSI"
+            width={183}
+            height={30}
             style={{
               height: 30,
+              width: "auto",
               objectFit: "contain",
               mixBlendMode: "multiply",
             }}
@@ -66,8 +60,8 @@ export default function Nav({
         <div className="hidden md:flex items-center gap-9">
           {NAV_ITEMS.map((item) => (
             <Link
-              key={item.id}
-              href={PAGE_PATHS[item.id]}
+              key={item.href}
+              href={item.href}
               className="relative pb-1"
               style={{
                 fontFamily: "var(--font-sans)",
@@ -75,13 +69,13 @@ export default function Nav({
                 fontWeight: 500,
                 letterSpacing: "0.08em",
                 textTransform: "uppercase",
-                color: active === item.id ? "var(--fg)" : "#5a5248",
+                color: active === item.href ? "var(--fg)" : "#5a5248",
                 textDecoration: "none",
                 transition: "color 0.3s",
               }}
             >
               {lang === "en" ? item.labelEn : item.labelZh}
-              {active === item.id && (
+              {active === item.href && (
                 <motion.div
                   layoutId="nav-indicator"
                   className="absolute -bottom-1 left-0 right-0"
@@ -117,7 +111,9 @@ export default function Nav({
           className="md:hidden"
           onClick={() => setMobileOpen(!mobileOpen)}
           style={{ color: "var(--muted)", fontSize: 20, background: "none", border: "none", cursor: "pointer" }}
-          aria-label="Toggle menu"
+          aria-label={lang === "en" ? "Toggle menu" : "切換選單"}
+          aria-expanded={mobileOpen}
+          aria-controls="mobile-nav-drawer"
         >
           {mobileOpen ? "✕" : "☰"}
         </button>
@@ -127,6 +123,7 @@ export default function Nav({
       <AnimatePresence>
         {mobileOpen && (
           <motion.div
+            id="mobile-nav-drawer"
             initial={{ opacity: 0, y: -8 }}
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, y: -8 }}
@@ -141,8 +138,8 @@ export default function Nav({
             <div className="px-8 py-4 flex flex-col gap-0">
               {NAV_ITEMS.map((item) => (
                 <Link
-                  key={item.id}
-                  href={PAGE_PATHS[item.id]}
+                  key={item.href}
+                  href={item.href}
                   onClick={() => setMobileOpen(false)}
                   style={{
                     fontFamily: "var(--font-mono)",
@@ -150,7 +147,7 @@ export default function Nav({
                     fontWeight: 500,
                     letterSpacing: "0.1em",
                     textTransform: "uppercase",
-                    color: active === item.id ? "var(--accent)" : "var(--muted)",
+                    color: active === item.href ? "var(--accent)" : "var(--muted)",
                     textDecoration: "none",
                     padding: "14px 0",
                     borderBottom: "1px solid rgba(13,11,9,0.06)",

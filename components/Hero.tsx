@@ -1,10 +1,23 @@
 "use client";
-import { useRef } from "react";
-import { motion, useInView } from "framer-motion";
+import Link from "next/link";
+import { motion } from "framer-motion";
 import { useLang } from "@/app/providers";
 
-const CHIPS_BLUE = ["Embodied AI", "Agentic AI", "Generative AI", "Digital Twins"];
-const CHIPS_GRAY = ["DGX Spark", "Isaac Sim", "ROS2", "Omniverse"];
+const MotionLink = motion.create(Link);
+
+const CHIPS = [
+  { label: "Embodied AI",   blue: true },
+  { label: "Agentic AI",    blue: true },
+  { label: "Generative AI", blue: true },
+  { label: "Digital Twins", blue: true },
+  { label: "DGX Spark",     blue: false },
+  { label: "Isaac Sim",     blue: false },
+  { label: "ROS2",          blue: false },
+  { label: "Omniverse",     blue: false },
+];
+
+const PROFILE_TAG_LABELS = ["Embodied AI", "Agentic AI", "Generative AI", "Digital Twins", "ROS2"];
+const PROFILE_TAGS = CHIPS.filter((c) => PROFILE_TAG_LABELS.includes(c.label));
 
 const STATS = [
   { val: "8+",  labelEn: "Certificates",    labelZh: "認證數量" },
@@ -13,23 +26,12 @@ const STATS = [
   { val: "MSI", labelEn: "Partnership",     labelZh: "微星合作" },
 ];
 
-const TAGS = [
-  { label: "Embodied AI",    blue: true },
-  { label: "Agentic AI",     blue: true },
-  { label: "Generative AI",  blue: true },
-  { label: "Digital Twins",  blue: false },
-  { label: "ROS2",           blue: false },
-];
-
 export default function Hero() {
   const { lang } = useLang();
   const isEn = lang === "en";
-  const ref = useRef(null);
-  const inView = useInView(ref, { once: true });
 
   return (
     <section
-      ref={ref}
       className="hero-grid overflow-x-hidden"
       style={{
         minHeight: "100vh",
@@ -46,7 +48,7 @@ export default function Hero() {
         {/* Overline */}
         <motion.div
           initial={{ opacity: 0, x: -20 }}
-          animate={inView ? { opacity: 1, x: 0 } : {}}
+          animate={{ opacity: 1, x: 0 }}
           transition={{ duration: 0.6, ease: [0.2, 0.8, 0.2, 1] }}
           style={{
             fontFamily: "var(--font-mono)",
@@ -70,7 +72,7 @@ export default function Hero() {
         {/* Title */}
         <motion.h1
           initial={{ opacity: 0, y: 30 }}
-          animate={inView ? { opacity: 1, y: 0 } : {}}
+          animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.7, delay: 0.1, ease: [0.2, 0.8, 0.2, 1] }}
           style={{
             fontFamily: "var(--font-serif)",
@@ -90,7 +92,7 @@ export default function Hero() {
         {/* Desc */}
         <motion.p
           initial={{ opacity: 0, y: 20 }}
-          animate={inView ? { opacity: 1, y: 0 } : {}}
+          animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.6, delay: 0.2 }}
           style={{
             fontSize: 15,
@@ -108,43 +110,26 @@ export default function Hero() {
         {/* Chips */}
         <motion.div
           initial={{ opacity: 0, y: 16 }}
-          animate={inView ? { opacity: 1, y: 0 } : {}}
+          animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.6, delay: 0.3 }}
           style={{ display: "flex", flexWrap: "wrap", gap: 8, marginBottom: 40 }}
         >
-          {CHIPS_BLUE.map((c) => (
+          {CHIPS.map((c) => (
             <span
-              key={c}
+              key={c.label}
               style={{
                 fontFamily: "var(--font-mono)",
                 fontSize: 9,
                 letterSpacing: "0.15em",
                 textTransform: "uppercase",
-                border: "1px solid rgba(29,78,216,0.3)",
+                border: c.blue ? "1px solid rgba(29,78,216,0.3)" : "1px solid var(--border)",
                 padding: "7px 14px",
-                color: "var(--accent)",
-                background: "var(--accent-bg)",
+                color: c.blue ? "var(--accent)" : "var(--muted)",
+                background: c.blue ? "var(--accent-bg)" : "transparent",
                 fontWeight: 500,
               }}
             >
-              {c}
-            </span>
-          ))}
-          {CHIPS_GRAY.map((c) => (
-            <span
-              key={c}
-              style={{
-                fontFamily: "var(--font-mono)",
-                fontSize: 9,
-                letterSpacing: "0.15em",
-                textTransform: "uppercase",
-                border: "1px solid var(--border)",
-                padding: "7px 14px",
-                color: "var(--muted)",
-                fontWeight: 500,
-              }}
-            >
-              {c}
+              {c.label}
             </span>
           ))}
         </motion.div>
@@ -152,11 +137,11 @@ export default function Hero() {
         {/* CTA buttons */}
         <motion.div
           initial={{ opacity: 0, y: 16 }}
-          animate={inView ? { opacity: 1, y: 0 } : {}}
+          animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.6, delay: 0.4 }}
           style={{ display: "flex", gap: 16, alignItems: "center", flexWrap: "wrap" }}
         >
-          <motion.a
+          <MotionLink
             href="/projects"
             whileHover={{ scale: 1.02 }}
             whileTap={{ scale: 0.98 }}
@@ -173,8 +158,8 @@ export default function Hero() {
             }}
           >
             {isEn ? "View Projects" : "查看專案"}
-          </motion.a>
-          <motion.a
+          </MotionLink>
+          <MotionLink
             href="/timeline"
             whileHover={{ x: 4 }}
             style={{
@@ -189,14 +174,14 @@ export default function Hero() {
             }}
           >
             {isEn ? "View Timeline →" : "查看時間軸 →"}
-          </motion.a>
+          </MotionLink>
         </motion.div>
       </div>
 
       {/* RIGHT — Profile card (hidden on mobile) */}
       <motion.div
         initial={{ opacity: 0, x: 30 }}
-        animate={inView ? { opacity: 1, x: 0 } : {}}
+        animate={{ opacity: 1, x: 0 }}
         transition={{ duration: 0.8, delay: 0.2, ease: [0.2, 0.8, 0.2, 1] }}
         className="hero-profile-card"
         style={{
@@ -223,6 +208,8 @@ export default function Hero() {
           <img
             src="/assets/profile.jpg"
             alt="LIN SHU-JEN"
+            width={88}
+            height={88}
             style={{ width: "100%", height: "100%", objectFit: "cover", objectPosition: "top" }}
           />
         </div>
@@ -296,7 +283,7 @@ export default function Hero() {
 
         {/* Tags */}
         <div style={{ display: "flex", flexWrap: "wrap", gap: 6, justifyContent: "center" }}>
-          {TAGS.map((t) => (
+          {PROFILE_TAGS.map((t) => (
             <span
               key={t.label}
               style={{
