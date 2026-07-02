@@ -23,6 +23,14 @@ body {
   background: var(--bg);
   color: var(--fg);
   overflow-x: hidden;
+  cursor: none;
+}
+
+/* Restore the native cursor on touch devices (the custom cursor doesn't render there) */
+@media (hover: none) and (pointer: coarse) {
+  body {
+    cursor: auto;
+  }
 }
 
 /* Scrollbar */
@@ -30,55 +38,21 @@ body {
 ::-webkit-scrollbar-track { background: var(--bg2); }
 ::-webkit-scrollbar-thumb { background: var(--accent); border-radius: 2px; }
 
-/* Utility: section divider */
-.divider {
-  height: 1px;
-  background: var(--border);
+/* Dark quote strip */
+.quote-grid {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 80px;
+  align-items: center;
 }
-
-/* Page transition */
-.page-enter {
-  animation: fadeIn 0.4s ease-out;
-}
-@keyframes fadeIn {
-  from { opacity: 0; transform: translateY(8px); }
-  to   { opacity: 1; transform: translateY(0); }
-}
-
-/* Watermark text */
-.watermark-text {
-  font-size: 18vw;
-  font-weight: 900;
-  color: rgba(13, 11, 9, 0.03);
-  white-space: nowrap;
-  line-height: 1;
-  letter-spacing: -0.05em;
-  user-select: none;
-  pointer-events: none;
-}
-
-/* Card glass surface */
-.card-surface {
-  background: var(--bg2);
-  border: 1px solid var(--border);
-}
-
-/* Blinking cursor */
-@keyframes blink {
-  0%, 100% { opacity: 1; }
-  50% { opacity: 0; }
-}
-.blink {
-  animation: blink 1s step-end infinite;
-}
-
-/* Marquee animation */
-@keyframes marquee {
-  from { transform: translateX(0); }
-  to   { transform: translateX(-50%); }
-}
-.marquee-inner {
-  animation: marquee 28s linear infinite;
+@media (max-width: 768px) {
+  .quote-grid {
+    grid-template-columns: 1fr;
+    gap: 28px;
+  }
+  .quote-grid .quote-attribution {
+    text-align: left;
+  }
 }
 
 /* Responsive grids */

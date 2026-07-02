@@ -2,18 +2,18 @@
 import { useRef } from "react";
 import { motion, useInView } from "framer-motion";
 import { useLang } from "@/app/providers";
-import Nav from "@/components/Nav";
-import Cursor from "@/components/Cursor";
 import { TIMELINE_EVENTS, type TimelineEvent } from "@/lib/data";
 
 function TimelineEntry({
   event,
   lang,
   index,
+  isLast,
 }: {
   event: TimelineEvent;
   lang: "en" | "zh";
   index: number;
+  isLast: boolean;
 }) {
   const ref = useRef(null);
   const inView = useInView(ref, { once: true, margin: "-60px" });
@@ -28,10 +28,9 @@ function TimelineEntry({
       style={{
         position: "relative",
         paddingLeft: 40,
-        paddingBottom: 48,
-        borderLeft: "2px solid var(--border)",
+        paddingBottom: isLast ? 0 : 48,
+        borderLeft: isLast ? "2px solid transparent" : "2px solid var(--border)",
       }}
-      className="last:pb-0 last:border-l-transparent"
     >
       {/* Dot */}
       <div
@@ -107,15 +106,13 @@ function TimelineEntry({
 }
 
 export default function TimelinePage() {
-  const { lang, setLang } = useLang();
+  const { lang } = useLang();
   const isEn = lang === "en";
   const titleRef = useRef(null);
   const inView = useInView(titleRef, { once: true });
 
   return (
     <div style={{ background: "var(--bg)", minHeight: "100vh" }}>
-      <Cursor />
-      <Nav lang={lang} setLang={setLang} />
 
       <section
         style={{
@@ -180,7 +177,13 @@ export default function TimelinePage() {
         {/* Timeline */}
         <div style={{ maxWidth: 760 }}>
           {TIMELINE_EVENTS.map((e, i) => (
-            <TimelineEntry key={i} event={e} lang={lang} index={i} />
+            <TimelineEntry
+              key={e.en.title}
+              event={e}
+              lang={lang}
+              index={i}
+              isLast={i === TIMELINE_EVENTS.length - 1}
+            />
           ))}
         </div>
       </section>

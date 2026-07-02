@@ -2,20 +2,16 @@
 import { useRef } from "react";
 import { motion, useInView } from "framer-motion";
 import { useLang } from "@/app/providers";
-import Nav from "@/components/Nav";
-import Cursor from "@/components/Cursor";
 import { CONTACT_LINKS } from "@/lib/data";
 
 export default function ContactPage() {
-  const { lang, setLang } = useLang();
+  const { lang } = useLang();
   const isEn = lang === "en";
   const titleRef = useRef(null);
   const inView = useInView(titleRef, { once: true });
 
   return (
     <div style={{ background: "var(--bg)", minHeight: "100vh" }}>
-      <Cursor />
-      <Nav lang={lang} setLang={setLang} />
 
       <section
         style={{
@@ -110,10 +106,11 @@ export default function ContactPage() {
                     alignItems: "center",
                     gap: 16,
                     padding: "18px 0",
-                    borderBottom: "1px solid var(--border)",
+                    borderBottom:
+                      i === CONTACT_LINKS.length - 1 ? "none" : "1px solid var(--border)",
                     textDecoration: "none",
                   }}
-                  className="group last:border-0"
+                  className="group"
                 >
                   <span
                     style={{

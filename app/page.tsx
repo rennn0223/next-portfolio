@@ -3,13 +3,11 @@ import { useRef } from "react";
 import Link from "next/link";
 import { motion, useInView } from "framer-motion";
 import { useLang } from "@/app/providers";
-import Nav from "@/components/Nav";
-import Cursor from "@/components/Cursor";
 import Hero from "@/components/Hero";
 import { PROJECTS } from "@/lib/data";
 
-// Show first 3 projects on home page
-const PREVIEW_PROJECTS = PROJECTS.slice(0, 3);
+// Show the first 3 projects that have an image on the home page
+const PREVIEW_PROJECTS = PROJECTS.filter((p) => p.image).slice(0, 3);
 
 const QUICK_LINKS = [
   { href: "/projects",     labelEn: "Projects",      labelZh: "專案",   descEn: "Technical Projects",         descZh: "技術專案實錄" },
@@ -19,15 +17,13 @@ const QUICK_LINKS = [
 ];
 
 export default function Home() {
-  const { lang, setLang } = useLang();
+  const { lang } = useLang();
   const isEn = lang === "en";
   const galleryRef = useRef(null);
   const galleryInView = useInView(galleryRef, { once: true });
 
   return (
     <div style={{ background: "var(--bg)", minHeight: "100vh" }}>
-      <Cursor />
-      <Nav lang={lang} setLang={setLang} />
       <Hero />
 
       {/* Divider */}
@@ -100,7 +96,7 @@ export default function Home() {
             const content = isEn ? p.en : p.zh;
             return (
               <motion.div
-                key={i}
+                key={p.en.title}
                 initial={{ opacity: 0, y: 40 }}
                 animate={galleryInView ? { opacity: 1, y: 0 } : {}}
                 transition={{ duration: 0.6, delay: i * 0.12, ease: [0.2, 0.8, 0.2, 1] }}
@@ -123,6 +119,7 @@ export default function Home() {
                     <img
                       src={p.image}
                       alt={content.title}
+                      loading="lazy"
                       style={{
                         width: "100%",
                         height: "100%",
@@ -204,14 +201,11 @@ export default function Home() {
 
       {/* Dark quote strip */}
       <div
+        className="quote-grid"
         style={{
           background: "var(--fg)",
           color: "var(--bg)",
           padding: "60px max(32px, 4vw)",
-          display: "grid",
-          gridTemplateColumns: "1fr auto",
-          gap: 80,
-          alignItems: "center",
         }}
       >
         <p
@@ -228,7 +222,7 @@ export default function Home() {
             ? '"Bridging digital simulation and physical reality — one twin at a time."'
             : '「在數位模擬與現實之間，搭一座橋 — 一個孿生，一步一步。」'}
         </p>
-        <div style={{ textAlign: "right", flexShrink: 0 }}>
+        <div className="quote-attribution" style={{ textAlign: "right", flexShrink: 0 }}>
           <div
             style={{
               fontFamily: "var(--font-serif)",
