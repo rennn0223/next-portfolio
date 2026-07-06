@@ -33,6 +33,11 @@ body {
   }
 }
 
+/* Sanity Studio at /studio brings its own UI — restore the native cursor there */
+html[data-studio] body {
+  cursor: auto;
+}
+
 /* Scrollbar */
 ::-webkit-scrollbar { width: 3px; }
 ::-webkit-scrollbar-track { background: var(--bg2); }
