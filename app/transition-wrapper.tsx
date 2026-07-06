@@ -4,6 +4,13 @@ import { motion } from "framer-motion";
 
 export function RouterTransition({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
+
+  // Sanity Studio manages its own routing under /studio — animating on its
+  // internal path changes would remount the whole Studio and lose state.
+  if (pathname.startsWith("/studio")) {
+    return <>{children}</>;
+  }
+
   return (
     <motion.div
       key={pathname}

@@ -4,8 +4,7 @@ import { cookies } from "next/headers";
 import "./globals.css";
 import { LangProvider, type Lang } from "./providers";
 import { RouterTransition } from "./transition-wrapper";
-import Nav from "@/components/Nav";
-import Cursor from "@/components/Cursor";
+import SiteChrome from "@/components/SiteChrome";
 
 const cormorant = Cormorant_Garamond({
   subsets: ["latin"],
@@ -77,8 +76,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
     <html lang={initialLang === "zh" ? "zh-Hant" : "en"}>
       <body className={`${cormorant.variable} ${inter.variable} ${jetbrainsMono.variable} font-sans`}>
         <LangProvider initialLang={initialLang}>
-          <Cursor />
-          <Nav />
+          <SiteChrome />
           <RouterTransition>
             {children}
           </RouterTransition>
